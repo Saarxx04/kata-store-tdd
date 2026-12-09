@@ -33,7 +33,7 @@ class OrderServiceTest {
     private static final long USER_ID = 10L;
     private static final BigDecimal PRICE = new BigDecimal("49.99");
     private static final String UNKNOWN_USER_MESSAGE = "No existe ningún usuario con el id 10";
-    private static final String UNKNOWN_ORDER_MESSAGE  = " No existe ningún pedido con el id 1";
+    private static final String UNKNOWN_ORDER_MESSAGE  = "No existe ningún pedido con el id 1";
 
     private final UserRepository userRepository = mock(UserRepository.class);
     private final OrderRepository orderRepository = mock(OrderRepository.class);
