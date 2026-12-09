@@ -1,41 +1,39 @@
 package org.kata.store.domain;
 
-/*
- * TODO: Usuario de la tienda.
- *
- * Datos: id, nombre y apellidos.
- *
- * Requisitos (escribe primero el test de cada uno):
- *   - El nombre y los apellidos son obligatorios: ni nulos ni vacíos.
- *   - Si no se cumple, se lanza una excepción con un mensaje claro.
- */
+
 public class User {
 
+    private static final String NAME_REQUIRED_MESSAGE = "El nombre es obligatorio";
+    private static final String SURNAME_REQUIRED_MESSAGE = "Los apellidos son obligatorios";
 
     private final long id;
     private final String name;
     private final String surname;
 
-    public User(long id, String name, String surname){
-        if(name == null ||name.isBlank()){
-            throw new IllegalArgumentException(("El nombre es obligatorio"));
-        }
-        if(surname == null || surname.isBlank()){
-            throw new IllegalArgumentException("Los apellidos son obligatorios");
-        }
+    public User(long id, String name, String surname) {
+
         this.id = id;
-        this.name = name;
-        this.surname = surname;
+        this.name = requireText(name, NAME_REQUIRED_MESSAGE);
+        this.surname = requireText(surname, SURNAME_REQUIRED_MESSAGE);
     }
-    public long getId(){
+
+    public long getId() {
         return id;
     }
-    public String getName(){
+
+    public String getName() {
         return name;
     }
-    public String getSurname(){
+
+    public String getSurname() {
         return surname;
     }
 
+    private static String requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
+    }
 
 }
