@@ -16,20 +16,32 @@ import java.math.BigDecimal;
  * Un @ParameterizedTest te ahorra repetir tests casi iguales.
  */
 public class Order {
-    public Order(long id, long userId, BigDecimal price) {
 
+    private final long id;
+    private final long userId;
+    private final BigDecimal price;
+    private OrderStatus status;
+
+    public Order(long id, long userId, BigDecimal price) {
+        if(price == null || price.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException(("El precio tiene que ser mayor que 0"));
+        }
+        this.id = id;
+        this.userId = userId;
+        this.price = price;
+        this.status = OrderStatus.DRAFT;
     }
 
     public long getId() {
-        return 0;
+        return id;
     }
     public long getUserId(){
-        return 0;
+        return userId;
     }
     public BigDecimal getPrice(){
-        return null;
+        return price;
     }
     public OrderStatus getStatus(){
-        return null;
+        return status;
     }
 }
