@@ -1,5 +1,6 @@
 package org.kata.store.domain;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,6 +15,11 @@ class OrderTest {
     private static final BigDecimal PRICE = new BigDecimal("49.99");
     private static final String INVALID_PRICE_MESSAGE = "El precio tiene que ser mayor que 0";
 
+    private Order order;
+    @BeforeEach
+    void setUp(){
+        order = new Order(ORDER_ID, USER_ID, PRICE);
+    }
     @Test
     @DisplayName("Un pedido nuevo empieza en estado DRAFT")
     void shouldStartInDraftStatus(){
