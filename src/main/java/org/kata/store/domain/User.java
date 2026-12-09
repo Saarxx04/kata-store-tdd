@@ -11,16 +11,22 @@ package org.kata.store.domain;
  */
 public class User {
 
-    public User(long id, String name, String surname){
+    private final long id;
+    private final String name;
+    private final String surname;
 
+    public User(long id, String name, String surname){
+        this.id = id;
+        this.name = name;
+        this.surname = surname;
     }
     public long getId(){
-        return 0;
+        return id;
     }
     public String getName(){
-        return null;
+        return name;
     }
     public String getSurname(){
-        return null;
+        return surname;
     }
 }
