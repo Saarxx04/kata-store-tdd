@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class OrderTest {
@@ -14,6 +15,7 @@ class OrderTest {
     private static final long USER_ID = 10L;
     private static final BigDecimal PRICE = new BigDecimal("49.99");
     private static final String INVALID_PRICE_MESSAGE = "El precio tiene que ser mayor que 0";
+    private static final String DELIVERED_MESSAGE = "Un pedido entregado no puede cambiar de estado";
 
     private Order order;
     @BeforeEach
@@ -74,5 +76,68 @@ class OrderTest {
         assertEquals(INVALID_PRICE_MESSAGE, exception.getMessage());
     }
 
+    @Test
+    @DisplayName("Un pedido pasa de DRAFT a PROCESSED")
+    void shouldMoveFromDraftToProcessed(){
+        // Arrange: el pedido nuevo se crea en setup
+        //Act
+        order.changeStatusTo(OrderStatus.PROCESSED);
+        // assert
+        assertEquals(OrderStatus.PROCESSED, order.getStatus());
+    }
+
+    @Test
+    @DisplayName("Un pedido recorre todos los estados hasta DELIVERED")
+    void shouldMoveThroughAllStatusesUntilDelivered(){
+        // Arrange
+        order.changeStatusTo(OrderStatus.PROCESSED);
+        order.changeStatusTo(OrderStatus.DISPATCHED);
+
+        //Act
+        order.changeStatusTo(OrderStatus.DELIVERED);
+        //Assert
+        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+    }
+    @Test
+    @DisplayName("Un pedido no puede saltarse un estado")
+    void shouldNotSkipFromDraftToDispatched(){
+        // Arrange: el pedido nuevo se crea en setup
+        //ACt
+        IllegalStateException exception =
+                assertThrows(IllegalStateException.class, ()-> order.changeStatusTo(OrderStatus.DISPATCHED));
+        //Assert
+        assertAll(() -> assertEquals("No se puede pasar de DRAFT a DISPATCHED", exception.getMessage()),
+                () -> assertEquals(OrderStatus.DRAFT, order.getStatus()));
+    }
+
+    @Test
+    @DisplayName("Un pedido no puede volver a un estado anterior")
+    void shouldNotGoBackFromProcessedToDraft(){
+        //Arrange
+        order.changeStatusTo(OrderStatus.PROCESSED);
+
+        // Act
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> order.changeStatusTo(OrderStatus.DRAFT));
+
+        //Assert
+        assertAll(() -> assertEquals("No se puede pasar de PROCESSED a DRAFT", exception.getMessage()),
+                ()-> assertEquals(OrderStatus.PROCESSED, order.getStatus()));
+    }
+
+    @Test
+    @DisplayName("Un pedido entregado no puede cambiar de estado")
+    void shouldNotChangeStatusWhenDelivered(){
+        //Arrange
+        order.changeStatusTo(OrderStatus.PROCESSED);
+        order.changeStatusTo(OrderStatus.DISPATCHED);
+        order.changeStatusTo(OrderStatus.DELIVERED);
+
+        //Act
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> order.changeStatusTo(OrderStatus.DELIVERED));
+        //Assert
+        assertEquals(DELIVERED_MESSAGE, exception.getMessage());
+    }
 
 }

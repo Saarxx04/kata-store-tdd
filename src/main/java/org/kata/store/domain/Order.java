@@ -35,10 +35,20 @@ public class Order {
         return status;
     }
 
+    /**
+     * Camvia el estado del pedido al siguiente flujo
+     * DRAFT -> PROCESSED -> DISPATCHED -> DELIVERED
+     * @param newStatus estado al que se quiere pasar el pedido
+     */
+    public void changeStatusTo(OrderStatus newStatus){
+
+    }
     private static BigDecimal requirePositive(BigDecimal price) {
         if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(INVALID_PRICE_MESSAGE);
         }
         return price;
     }
+
+
 }
