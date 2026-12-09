@@ -38,11 +38,27 @@ public class Order {
     /**
      * Camvia el estado del pedido al siguiente flujo
      * DRAFT -> PROCESSED -> DISPATCHED -> DELIVERED
+     *
      * @param newStatus estado al que se quiere pasar el pedido
      */
-    public void changeStatusTo(OrderStatus newStatus){
-
+    public void changeStatusTo(OrderStatus newStatus) {
+        if (status == OrderStatus.DELIVERED) {
+            throw new IllegalStateException("Un pedido entregado no puede cambiar de estado");
+        }
+        OrderStatus next;
+        if (status == OrderStatus.DRAFT) {
+            next = OrderStatus.PROCESSED;
+        } else if (status == OrderStatus.PROCESSED) {
+            next = OrderStatus.DISPATCHED;
+        } else {
+            next = OrderStatus.DELIVERED;
+        }
+        if (newStatus != next) {
+            throw new IllegalStateException("No se puede pasar de " + status + " a " + newStatus);
+        }
+        status = newStatus;
     }
+
     private static BigDecimal requirePositive(BigDecimal price) {
         if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(INVALID_PRICE_MESSAGE);
