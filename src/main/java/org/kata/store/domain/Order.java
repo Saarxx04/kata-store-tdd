@@ -1,5 +1,7 @@
 package org.kata.store.domain;
 
+import java.math.BigDecimal;
+
 /*
  * TODO: Pedido de la tienda.
  *
@@ -14,4 +16,20 @@ package org.kata.store.domain;
  * Un @ParameterizedTest te ahorra repetir tests casi iguales.
  */
 public class Order {
+    public Order(long id, long userId, BigDecimal price) {
+
+    }
+
+    public long getId() {
+        return 0;
+    }
+    public long getUserId(){
+        return 0;
+    }
+    public BigDecimal getPrice(){
+        return null;
+    }
+    public OrderStatus getStatus(){
+        return null;
+    }
 }

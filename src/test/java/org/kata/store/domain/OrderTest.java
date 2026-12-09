@@ -1,20 +1,72 @@
 package org.kata.store.domain;
 
-/*
- * TODO: Tests unitarios de Order y de su flujo de estados.
- *
- * Empieza aquí: es la parte sin dependencias, la más fácil para arrancar el ciclo Red -> Green -> Refactor.
- *
- * Ideas de tests (uno por comportamiento, de uno en uno):
- *   - shouldStartInDraftStatus
- *   - shouldMoveFromDraftToProcessed
- *   - shouldNotSkipFromDraftToDispatched
- *   - shouldNotChangeStatusWhenDelivered
- *   - shouldRejectPriceLowerOrEqualThanZero  (prueba con @ParameterizedTest y @ValueSource)
- *
- * Recuerda:
- *   - Patrón AAA: // Arrange, // Act, // Assert.
- *   - Haz un commit en rojo, otro en verde y otro tras refactorizar.
- */
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import java.math.BigDecimal;
+import static org.junit.jupiter.api.Assertions.*;
+
+
 class OrderTest {
+    private static final long ORDER_ID = 1L;
+    private static final long USER_ID = 10L;
+    private static final BigDecimal PRICE = new BigDecimal("49.99");
+    private static final String INVALID_PRICE_MESSAGE = "El precio tiene que ser mayor que 0";
+
+    @Test
+    @DisplayName("Un pedido nuevo empieza en estado DRAFT")
+    void shouldStartInDraftStatus(){
+        //Arrange
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Act
+        OrderStatus status = order.getStatus();
+
+        //Assert
+        assertEquals(OrderStatus.DRAFT, status);
+    }
+
+    @Test
+    @DisplayName("Un pedido guarda su id, el id del usuario y el precio")
+    void shouldKeepIdUserAndPrice(){
+        // Arrange
+        BigDecimal price = PRICE;
+        //Act
+        Order order = new Order(ORDER_ID, USER_ID, price);
+
+        //Assert
+        assertAll(()-> assertEquals(ORDER_ID,order.getId()),
+                ()-> assertEquals(USER_ID, order.getUserId()),
+                ()-> assertEquals(price, order.getPrice()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1", "-0.01"})
+    @DisplayName("No se puede crear un pedido con precio menor o igual que 0")
+    void shouldRejectPriceLowerOrEqualThanZero(String invalidPrice){
+        //Arrange
+        BigDecimal price = new BigDecimal(invalidPrice);
+
+        // Act
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> new Order(ORDER_ID, USER_ID, price));
+
+        // Assert
+        assertEquals(INVALID_PRICE_MESSAGE, exception.getMessage());
+    }
+    @Test
+    @DisplayName("No se puede crear un pedido sin precio")
+    void shouldRejectNullPrice(){
+        //Arrange
+        BigDecimal price = null;
+        //Act
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> new Order(ORDER_ID, USER_ID, price));
+
+        // Assert
+        assertEquals(INVALID_PRICE_MESSAGE, exception.getMessage());
+    }
+
+
 }
