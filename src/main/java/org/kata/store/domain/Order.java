@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 public class Order {
 
     private static final String INVALID_PRICE_MESSAGE = "El precio tiene que ser mayor que 0";
+    private static final String DELIVERED_MESSAGE = "Un pedido entregado no puede cambiar de estado";
+    private static final String INVALID_TRANSITION_MESSAGE = "No se puede pasar de %s a %s";
     private final long id;
     private final long userId;
     private final BigDecimal price;
@@ -36,27 +38,31 @@ public class Order {
     }
 
     /**
-     * Camvia el estado del pedido al siguiente flujo
+     * Cambia el estado del pedido al siguiente flujo
      * DRAFT -> PROCESSED -> DISPATCHED -> DELIVERED
      *
      * @param newStatus estado al que se quiere pasar el pedido
+     * @throws IllegalStateException si se intenta saltar un estado, retroceder o cambiar un pedido ya entregado
      */
     public void changeStatusTo(OrderStatus newStatus) {
-        if (status == OrderStatus.DELIVERED) {
-            throw new IllegalStateException("Un pedido entregado no puede cambiar de estado");
+        if (nextStatus() != newStatus) {
+            throw new IllegalStateException(String.format(INVALID_TRANSITION_MESSAGE, status, newStatus));
         }
-        OrderStatus next;
-        if (status == OrderStatus.DRAFT) {
-            next = OrderStatus.PROCESSED;
-        } else if (status == OrderStatus.PROCESSED) {
-            next = OrderStatus.DISPATCHED;
-        } else {
-            next = OrderStatus.DELIVERED;
-        }
-        if (newStatus != next) {
-            throw new IllegalStateException("No se puede pasar de " + status + " a " + newStatus);
-        }
+
         status = newStatus;
+    }
+
+    private OrderStatus nextStatus() {
+        if (status == OrderStatus.DRAFT) {
+            return OrderStatus.PROCESSED;
+        }
+        if (status == OrderStatus.PROCESSED) {
+            return OrderStatus.DISPATCHED;
+        }
+        if (status == OrderStatus.DISPATCHED) {
+            return OrderStatus.DELIVERED;
+        }
+        throw new IllegalStateException(DELIVERED_MESSAGE);
     }
 
     private static BigDecimal requirePositive(BigDecimal price) {

@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 
 class OrderTest {
@@ -25,8 +25,7 @@ class OrderTest {
     @Test
     @DisplayName("Un pedido nuevo empieza en estado DRAFT")
     void shouldStartInDraftStatus(){
-        //Arrange
-        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+        //Arrange en setup
 
         // Act
         OrderStatus status = order.getStatus();
@@ -41,12 +40,12 @@ class OrderTest {
         // Arrange
         BigDecimal price = PRICE;
         //Act
-        Order order = new Order(ORDER_ID, USER_ID, price);
+        Order newOrder = new Order(ORDER_ID, USER_ID, price);
 
         //Assert
-        assertAll(()-> assertEquals(ORDER_ID,order.getId()),
-                ()-> assertEquals(USER_ID, order.getUserId()),
-                ()-> assertEquals(price, order.getPrice()));
+        assertAll(()-> assertEquals(ORDER_ID,newOrder.getId()),
+                ()-> assertEquals(USER_ID, newOrder.getUserId()),
+                ()-> assertEquals(price, newOrder.getPrice()));
     }
 
     @ParameterizedTest
