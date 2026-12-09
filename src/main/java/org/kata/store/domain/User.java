@@ -11,11 +11,18 @@ package org.kata.store.domain;
  */
 public class User {
 
+
     private final long id;
     private final String name;
     private final String surname;
 
     public User(long id, String name, String surname){
+        if(name == null ||name.isBlank()){
+            throw new IllegalArgumentException(("El nombre es obligatorio"));
+        }
+        if(surname == null || surname.isBlank()){
+            throw new IllegalArgumentException("Los apellidos son obligatorios");
+        }
         this.id = id;
         this.name = name;
         this.surname = surname;
@@ -29,4 +36,6 @@ public class User {
     public String getSurname(){
         return surname;
     }
+
+
 }
